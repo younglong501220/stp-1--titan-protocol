@@ -1,3 +1,4 @@
+import { gamePause } from './pauseControl';
 import { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
@@ -62,7 +63,13 @@ export default function App() {
 
     controllerRef.current = controller;
 
+    // 暫停鈕、P／Esc、切換分頁自動暫停（遊戲結束時不顯示）
+    const unmountPause = gamePause.mount({
+      canPause: () => !controller.isGameOver(),
+    });
+
     return () => {
+      unmountPause();
       controller.dispose();
       controllerRef.current = null;
     };

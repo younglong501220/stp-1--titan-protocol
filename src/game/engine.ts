@@ -1,3 +1,4 @@
+import { gamePause } from '../pauseControl';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -119,6 +120,7 @@ export interface EngineCallbacks {
 }
 
 export interface Spt1GameController {
+  isGameOver: () => boolean;
   toggleAimMode: () => void;
   toggleAudio: () => void;
   triggerEmergencyUpgrade: () => void;
@@ -166,6 +168,7 @@ export function createSpt1GameEngine(
   } catch {
     callbacks.onWebglError('無法初始化 WebGL 3D 渲染器，請確認瀏覽器已啟用硬體加速。');
     return {
+      isGameOver: () => true,
       toggleAimMode: () => {},
       toggleAudio: () => {},
       triggerEmergencyUpgrade: () => {},
@@ -1151,6 +1154,15 @@ export function createSpt1GameEngine(
     if (disposed) return;
 
     const dt = Math.min(clock.getDelta(), 0.05);
+
+    // 暫停中只畫面、不推進遊戲
+    if (gamePause.isPaused()) {
+      renderer.render(scene, camera);
+      if (isSoftwareGl) afterDraw(tick);
+      else frameId = requestAnimationFrame(tick);
+      return;
+    }
+
     elapsedTotal += dt;
 
     cityHandle.update(elapsedTotal);
@@ -1912,6 +1924,8 @@ export function createSpt1GameEngine(
   }
 
   return {
+    /** 給暫停功能判斷：遊戲結束後不能暫停 */
+    isGameOver: () => state.gameOver,
     toggleAimMode,
     toggleAudio,
     triggerEmergencyUpgrade,

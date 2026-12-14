@@ -1,6 +1,0 @@
-{
-  "name": "SPT-1 Online: Titan Protocol",
-  "description": "3D apocalyptic mecha action game featuring dual-pilot smart targeting, Mk.I to Mk.III Titan armor evolution, orbital ion strikes, and procedural Web Audio synthesis.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
